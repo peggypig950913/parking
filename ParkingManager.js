@@ -1,4 +1,4 @@
-import { DataStructures } from "../dataStructures/DataStructures.js";
+import { DataStructures } from "./DataStructures.js";
 
 export class ParkingManager {
   constructor() {

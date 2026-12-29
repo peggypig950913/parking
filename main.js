@@ -1,11 +1,11 @@
-import { ParkingGame } from "./game/ParkingGame.js";
-import { ParkingManager } from "./systems/ParkingManager.js";
-import { KioskSystem } from "./systems/kioskSystem.js";
-import { DataStructures } from "./dataStructures/DataStructures.js";
-import { UI } from "./ui/UI.js";
-import { installExtras } from "./systems/extras.js";
-import { installPlayer } from "./game/players.js";
-import { installWalker } from "./game/walker.js";
+import { ParkingGame } from "./ParkingGame.js";
+import { ParkingManager } from "./ParkingManager.js";
+import { KioskSystem } from "./kioskSystem.js";
+import { DataStructures } from "./DataStructures.js";
+import { UI } from "./UI.js";
+import { installExtras } from "./extras.js";
+import { installPlayer } from "./players.js";
+import { installWalker } from "./walker.js";
 
 const manager = new ParkingManager();
 const kioskSystem = new KioskSystem(manager);

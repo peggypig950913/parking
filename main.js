@@ -54,3 +54,4 @@ window.addEventListener("keydown",e=>{
 installExtras(manager, ui);
 installPlayer(game, manager, ui);
 game.updateWalker = installWalker(game, ui);
+import "./mobile.js";

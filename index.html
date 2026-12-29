@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06111d">
+<title>AI FUTURE PARKING｜智慧停車場</title>
+<link rel="stylesheet" href="./styles/main.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+<body>
+<div id="app">
+<section id="home-screen" class="screen home">
+  <header class="topbar"><div class="brand"><span>✦</span> AI FUTURE <b>PARKING</b></div><div class="online"><i></i> SMART CITY SYSTEM · ONLINE</div></header>
+  <main class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">NEXT GENERATION PARKING SIMULATOR</p>
+      <h1>佩倛的智慧停車場<br><em>SMART PARKING CITY</em></h1>
+      <p class="intro">從停車場外的未來城市道路駛入，親自完成停車、電動車充電與繳費離場；同時管理車輛、柵欄與停車場營運。</p>
+      <button id="start-button" class="primary">進入停車場 <span>→</span></button>
+      <button id="tutorial-button" class="secondary">遊戲操作說明</button>
+      <div class="feature-stats"><div><b>3D</b><small>立體場景</small></div><div><b>AI</b><small>智慧推薦</small></div><div><b>4</b><small>資料結構</small></div></div>
+    </div>
+    <div class="hero-art"><div class="ring r1"></div><div class="ring r2"></div><div class="floating-car">🚘</div><div class="float-card fc1">AVAILABLE SLOTS<strong>59 / 59</strong><small>● LIVE DATA</small></div><div class="float-card fc2">PARKING SYSTEM<strong>4 LEVELS</strong><small>SMART MOBILITY</small></div></div>
+  </main>
+  <footer>PHASE COMPLETE · AI PARKING MANAGEMENT & DRIVING SIMULATOR</footer>
+</section>
+
+<section id="game-screen" class="screen game hidden">
+  <div id="game-canvas"></div>
+  <header class="gamebar">
+    <button id="home-button" class="mini">← 首頁</button>
+    <div class="brand smallbrand">AI FUTURE <b>PARKING</b></div>
+    <div class="cash">資金 <b id="cash">$5,000</b></div>
+    <div class="online"><i></i> ONLINE</div>
+  </header>
+  <aside class="panel left">
+    <div class="panel-title">停車場監控 <small>LIVE</small></div>
+    <div class="stats-grid">
+        <div><small>總車位</small><b id="total-slots">16</b></div>
+        <div><small>空位</small><b id="available-slots" class="cyan">16</b></div>
+      <div><small>使用中</small><b id="occupied-slots">0</b></div>
+      <div><small>使用率</small><b id="occupancy">0%</b></div>
+    </div>
+    <div class="divider"></div>
+    <div class="panel-title">智慧車位推薦 <small>AI</small></div>
+    <p id="recommendation" class="recommend">目前尚無推薦車位。可先登記車輛或駕駛自己的車。</p>
+    <button id="recommend-button" class="wide-btn">重新分析推薦</button>
+    <div class="divider"></div>
+    <div class="panel-title">車位狀態</div>
+    <div class="legend"><i class="free"></i> 綠燈空位 <i class="busy"></i> 紅燈占用 <i class="player-legend"></i> 玩家車</div><p class="hint">⚡ 電動車專用　♿ 殘障專用（30 分鐘 $20）　⇵ 機械上、下層各停一台</p>
+    <div class="floor-switch" role="group" aria-label="選擇停車樓層"><button class="floor-button active" type="button" data-floor="1">1樓</button><button class="floor-button" type="button" data-floor="2">2樓</button><button class="floor-button" type="button" data-floor="3">3樓</button><button class="floor-button" type="button" data-floor="4">4樓</button></div>
+    <p id="floor-guidance" class="hint">目前顯示一樓車格；未選樓層的樓板與停放車輛會淡化，方便查看目前車格，自動停車會停入所選樓層。</p>
+    <div class="floor-plan"><b>四層立體停車場</b><span>1樓 17 格，2–4樓各 14 格，共 59 格</span><span>東側坡道逐層連接</span></div>
+    <div class="slot-grid" id="slot-grid"></div>
+  </aside>
+  <aside class="panel right">
+    <div class="panel-title">駕駛資訊 <small>PLAYER 01</small></div>
+    <div class="car-model">E-SPORT <span>EV</span></div>
+    <div class="metric"><span>速度</span><b><span id="speed">0</span> km/h</b></div>
+    <div class="metric"><span>遊戲時間</span><b id="timer">00:00</b></div>
+    <div class="metric"><span>停車評分</span><b id="parking-score">—</b></div>
+    <button id="charge-open" class="wide-btn hidden" type="button">⚡ 充電管理</button>
+    <button id="mechanical-lift" class="wide-btn hidden" type="button">⬆ 升起機械平台</button>
+    <div class="divider"></div>
+    <div class="panel-title">智慧自動柵欄 <small>AUTO GATE</small></div>
+    <div class="gate-status"><i id="gate-indicator" class="gate-dot"></i><b id="gate-state">柵欄已關閉</b></div>
+    <p class="hint">入口感應器偵測到車輛靠近時，柵欄會自動升起；車輛通過後延遲下降。</p>
+    <p id="exit-guidance" class="exit-guidance hidden"></p>
+    <div class="divider"></div>
+    <div class="panel-title">駕駛視角</div>
+    <div class="button-row"><button id="top-view" class="toggle active">上帝視角</button><button id="cockpit-view" class="toggle">車內視角</button></div>
+    <div class="divider"></div>
+    <div class="panel-title">操作說明</div>
+    <div class="keyline"><kbd>W A S D</kbd><span>前進、倒車、轉向</span></div>
+    <div class="keyline"><kbd>SPACE</kbd><span>煞車</span></div>
+    <div class="keyline"><kbd>E</kbd><span>停車（付款後才能離場）</span></div>
+    <div class="keyline"><kbd>C</kbd><span>切換視角</span></div>
+    <p class="hint">先新增車輛，再從場外親自駕駛進場；使用車位狀態面板的「一樓車格／二樓車格」切換要查看的樓層，自動停車會前往目前選擇樓層。東側單向坡道可通往二樓。靠近符合車種的空車位並停穩後按 E；停入機械車位後可按升降按鈕。綠燈為空位、紅燈為占用。付款後再自行開出停車場。方向鍵也可操作。</p>
+  </aside>
+  <nav class="toolbar">
+    <button data-tab="vehicles" class="tool active">車輛管理</button>
+    <button data-tab="payment" class="tool tool-payment">🏧 自動繳費機</button>
+    <button data-tab="reservations" class="tool">車位預約</button>
+    <button data-tab="receipts" class="tool">繳費收據</button>
+    <button data-tab="upgrade" class="tool">設備升級</button>
+    <button data-tab="missions" class="tool">任務中心</button>
+    <button data-tab="events" class="tool">營運事件</button>
+    <button data-tab="structures" class="tool">資料結構</button>
+    <button data-tab="statistics" class="tool">營運統計</button>
+  </nav>
+  <button id="kiosk-backdrop" class="kiosk-backdrop hidden" aria-label="關閉自動繳費機"></button>
+  <section class="work-panel" id="work-panel" role="dialog" aria-modal="false" aria-labelledby="work-title">
+    <div class="work-head"><b id="work-title">車輛管理</b><button id="close-panel">×</button></div>
+    <div id="work-content"></div>
+  </section>
+  <div class="bottom-hint"><i></i> 3D PARKING LOT · LEVEL 01–04 <span>｜</span> E 停車 / C 切換視角｜付款後自行駕駛離場</div>
+  <section id="charging-modal" class="charging-modal hidden">
+    <div class="charging-card">
+      <div class="charge-kicker">EV SMART CHARGING</div><button id="charge-close" class="charge-close" aria-label="關閉">×</button>
+      <div class="charge-icon">⚡</div><h2>智慧充電中</h2><p class="charge-plate">車牌 <b id="charge-plate">PLAYER-01</b></p>
+      <div id="charge-vehicle-list" class="charge-vehicle-list" aria-label="選擇充電車輛"></div>
+      <div class="charge-percent" id="charge-percent">25%</div><div class="charge-track"><span id="charge-fill" style="width:25%"></span></div>
+      <label class="charge-target">充電目標 <b id="charge-target-value">100%</b><input id="charge-target" type="range" min="10" max="100" step="5" value="100"></label>
+      <div class="charge-stats"><div><small>已充電電量</small><b id="charge-kwh">0.0 kWh</b></div><div><small>充電費用</small><b id="charge-cost">$0</b></div></div>
+      <p id="charge-state" class="charge-state">正在智慧充電…</p><button id="charge-start" class="action hidden">繼續充電</button><button id="charge-stop" class="action">停止充電</button>
+      <p class="hint">模擬充電：每秒增加約 2.2% 電量，每度電 $5；離場付款時一併結算。</p>
+    </div>
+  </section>
+  <div id="toast" class="toast hidden"></div>
+</section>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body></html>
